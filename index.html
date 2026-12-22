@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Купи Авто — подбор по назначению</title>
+<style>
+  :root{--green-900:#0d3b2e;--green-800:#145241;--green-700:#1a6b53;--green-600:#228b69;--green-100:#e8f5ef;--green-50:#f4faf7;--white:#fff;--text:#0f2a22;--muted:#5b7a6f;--shadow:0 4px 18px rgba(13,59,46,.08);--radius:14px}
+  [data-theme="dark"]{--green-900:#0a1f17;--green-800:#0d2b20;--green-700:#1a6b53;--green-600:#2fa87d;--green-100:#1e3a2f;--green-50:#0d1f17;--white:#161b22;--text:#e6edf3;--muted:#8b949e;--shadow:0 4px 18px rgba(0,0,0,.4)}
+  [data-theme="dark"] header{background:linear-gradient(135deg,#0a1f17,#1a3a2e)}
+  [data-theme="dark"] .category-btn{background:#21262d;border-color:#30363d}
+  [data-theme="dark"] .category-btn.active{background:#1e3a2f;border-color:#2fa87d}
+  [data-theme="dark"] .category-btn .name{color:#e6edf3}
+  [data-theme="dark"] a.car-card{background:#161b22;border-color:#30363d}
+  [data-theme="dark"] .car-title{color:#e6edf3}
+  [data-theme="dark"] .source-tag,[data-theme="dark"] .car-cat-tag{background:#1e3a2f;color:#7dd9b0}
+  [data-theme="dark"] .car-go{background:#1a6b53}
+  [data-theme="dark"] footer{background:#0a1f17}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--green-50);color:var(--text);line-height:1.5;transition:background .3s,color .3s}
+  header{background:linear-gradient(135deg,var(--green-900),var(--green-700));color:var(--white);padding:28px 24px 60px;position:relative;transition:background .3s}
+  .nav{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+  .logo{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800}
+  .logo-icon{width:42px;height:42px;border-radius:12px;background:var(--white);color:var(--green-800);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .nav-links{display:flex;gap:24px;font-size:14px;font-weight:500}
+  .nav-links a{color:rgba(255,255,255,.85);text-decoration:none}
+  .theme-toggle{position:absolute;top:28px;right:24px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s;z-index:10}
+  .theme-toggle:hover{background:rgba(255,255,255,.25);transform:rotate(20deg)}
+  .hero{max-width:1200px;margin:30px auto 0;text-align:center}
+  .hero h1{font-size:44px;font-weight:800;margin-bottom:12px}
+  .hero h1 span{color:#7dd9b0}
+  .hero p{font-size:17px;opacity:.85;max-width:620px;margin:0 auto}
+  .categories-wrap{max-width:1200px;margin:-40px auto 0;padding:0 24px}
+  .categories{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;transition:background .3s}
+  .category-btn{padding:14px;border:2px solid var(--green-100);border-radius:10px;background:var(--white);cursor:pointer;transition:all .2s;text-align:center}
+  .category-btn:hover{border-color:var(--green-600);transform:translateY(-2px)}
+  .category-btn.active{border-color:var(--green-700);background:var(--green-100)}
+  .category-btn .icon{font-size:28px;margin-bottom:6px}
+  .category-btn .name{font-size:13px;font-weight:700;color:var(--green-900);margin-bottom:3px;line-height:1.2}
+  .category-btn .desc{font-size:10px;color:var(--muted);line-height:1.2}
+  .stats{max-width:1200px;margin:24px auto 0;padding:0 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  .stats-count{font-size:15px;color:var(--muted)}
+  .stats-count b{color:var(--green-800)}
+  .results{max-width:1200px;margin:20px auto 40px;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+  a.car-card{background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;border:1px solid var(--green-100);text-decoration:none;color:inherit}
+  a.car-card:hover{transform:translateY(-4px);box-shadow:0 10px 28px rgba(13,59,46,.14)}
+  .media{position:relative;height:160px;background:linear-gradient(135deg,var(--green-100),var(--green-50))}
+  .media .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px;color:var(--green-700)}
+  .car-body{padding:14px;display:flex;flex-direction:column;flex:1}
+  .source-tag{align-self:flex-start;font-size:10px;font-weight:600;background:var(--green-100);color:var(--green-800);padding:3px 8px;border-radius:12px;margin-bottom:8px;text-transform:uppercase}
+  .car-title{font-size:17px;font-weight:700;color:var(--green-900);margin-bottom:10px;min-height:40px}
+  .car-categories{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .car-cat-tag{font-size:11px;font-weight:600;color:var(--green-700);padding:5px 8px;background:var(--green-100);border-radius:6px}
+  .car-go{margin-top:auto;text-align:center;padding:9px;background:var(--green-800);color:var(--white);border-radius:8px;font-weight:600;font-size:13px}
+  footer{background:var(--green-900);color:rgba(255,255,255,.7);padding:30px 24px;text-align:center;font-size:13px}
+  footer b{color:var(--white)}
+  @media(max-width:600px){.hero h1{font-size:30px}.nav-links{display:none}.categories{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="logo"><div class="logo-icon">🚗</div><div>Купи Авто</div></div>
+    <nav class="nav-links"><a href="#">Каталог</a><a href="#">Как купить</a><a href="#">Контакты</a></nav>
+  </div>
+  <button class="theme-toggle" id="themeToggle" title="Сменить тему">🌙</button>
+  <div class="hero">
+    <h1>Подбор авто <span>по назначению</span></h1>
+    <p>20 категорий с пересечениями — выберите, для чего вам автомобиль</p>
+  </div>
+</header>
+<div class="categories-wrap"><div class="categories" id="categories"></div></div>
+<div class="stats">
+  <div class="stats-count">Найдено: <b id="totalCount">0</b> объявлений</div>
+  <div class="stats-count">Категория: <b id="currentCategory">Все</b></div>
+</div>
+<div class="results" id="results"></div>
+<footer>© 2026 <b>Купи Авто</b> — 20 категорий подбора автомобилей.</footer>
+<script>
+const CATEGORIES={
+  "дача":{name:"🏡 Для дачи",description:"Универсалы, кроссоверы — большой багажник и клиренс"},
+  "город":{name:"🏙 Для города",description:"Компактные хэтчбеки и седаны — экономичность и маневренность"},
+  "молодежь":{name:"🏎 Для молодежи",description:"Купе, спортивные седаны и хэтчбеки — стиль и динамика"},
+  "семья":{name:"👨‍👩‍👧‍👦 Для семьи",description:"Минивэны, кроссоверы — вместимость и безопасность"},
+  "бездорожье":{name:"🏔 Для бездорожья",description:"Внедорожники — полный привод и высокий клиренс"},
+  "эконом":{name:"⛽ Экономичный",description:"Малолитражки — минимальный расход топлива"},
+  "город_дача":{name:"🏙🏡 Город + Дача",description:"Универсальные авто для города и выездов на природу"},
+  "семья_эконом":{name:"👨‍👩‍👧‍👦⛽ Семья + Эконом",description:"Вместительные, но экономичные авто для семьи"},
+  "молодежь_город":{name:"🏎🏙 Молодежь + Город",description:"Стильные и маневренные авто для города"},
+  "бездорожье_семья":{name:"🏔👨‍👩‍👧‍👦 Бездорожье + Семья",description:"Внедорожники для семейных путешествий"},
+  "дача_бездорожье":{name:"🏡🏔 Дача + Бездорожье",description:"Для дачи и легкого бездорожья"},
+  "город_эконом":{name:"🏙⛽ Город + Эконом",description:"Экономичные авто для города"},
+  "семья_комфорт":{name:"👨‍👩‍👧‍👦✨ Семья + Комфорт",description:"Комфортные авто для семьи"},
+  "премиум":{name:"💎 Премиум",description:"Автомобили премиум-класса"},
+  "такси":{name:"🚕 Для такси",description:"Надежные и экономичные авто для работы"},
+  "путешествия":{name:"✈️ Для путешествий",description:"Комфортные авто для дальних поездок"},
+  "первый_авто":{name:"🎓 Первый автомобиль",description:"Простые и надежные авто для начинающих"},
+  "бизнес":{name:"💼 Для бизнеса",description:"Представительские авто для деловых поездок"},
+  "спорт_комфорт":{name:"🏎✨ Спорт + Комфорт",description:"Спортивные авто с комфортом"},
+  "универсальный":{name:"🌟 Универсальный",description:"Подходит для любых задач"}
+};
+const CARS=[
+["drom.ru","Toyota","Land Cruiser",["бездорожье","семья","путешествия","бездорожье_семья"]],
+["drom.ru","Toyota","Camry",["семья","бизнес","путешествия","семья_комфорт"]],
+["drom.ru","Toyota","Corolla",["город","эконом","первый_авто","город_эконом","семья_эконом"]],
+["drom.ru","Toyota","RAV4",["дача","город_дача","путешествия","семья","универсальный","дача_бездорожье"]],
+["drom.ru","Toyota","Sequoia",["бездорожье","семья","путешествия","бездорожье_семья"]],
+["drom.ru","Nissan","Qashqai",["город","город_дача","первый_авто","молодежь_город"]],
+["drom.ru","Nissan","X-Trail",["дача","бездорожье","семья","путешествия","дача_бездорожье"]],
+["drom.ru","Nissan","Patrol",["бездорожье","путешествия"]],
+["drom.ru","Honda","Civic",["молодежь","город","первый_авто","молодежь_город"]],
+["drom.ru","Honda","CR-V",["семья","дача","путешествия","универсальный"]],
+["drom.ru","Honda","Fit",["эконом","город","первый_авто","город_эконом","семья_эконом"]],
+["drom.ru","Honda","Odyssey",["семья","путешествия"]],
+["drom.ru","Chevrolet","Epica",["город","семья","семья_комфорт"]],
+["drom.ru","Mercedes-Benz","CLS-Class",["молодежь","премиум","спорт_комфорт","бизнес"]],
+["drom.ru","Mazda","CX-5",["дача","семья","город_дача","универсальный","дача_бездорожье"]],
+["drom.ru","Mazda","MX-5",["молодежь","спорт_комфорт"]],
+["drom.ru","Subaru","Forester",["бездорожье","дача","семья","дача_бездорожье","бездорожье_семья"]],
+["drom.ru","Subaru","XV",["дача","город_дача"]],
+["drom.ru","Subaru","Outback",["дача","бездорожье","путешествия","дача_бездорожье"]],
+["drom.ru","Subaru","Impreza",["город","молодежь","первый_авто","молодежь_город"]],
+["drom.ru","Mitsubishi","Outlander",["семья","дача","путешествия","универсальный"]],
+["drom.ru","Mitsubishi","ASX",["город","эконом","первый_авто"]],
+["drom.ru","Mitsubishi","Lancer",["молодежь","город","молодежь_город"]],
+["drom.ru","Volkswagen","Tiguan",["семья","дача","семья_комфорт","универсальный"]],
+["drom.ru","Volkswagen","Polo",["эконом","город","такси","первый_авто","семья_эконом"]],
+["drom.ru","Audi","Q7",["премиум","семья","бездорожье","бизнес","бездорожье_семья"]],
+["drom.ru","Audi","A6",["бизнес","премиум","семья_комфорт"]],
+["drom.ru","Lexus","RX",["премиум","семья","комфорт","путешествия","семья_комфорт"]],
+["drom.ru","Lexus","LX",["премиум","бездорожье","семья","бездорожье_семья"]],
+["drom.ru","Volvo","XC90",["семья","бездорожье","премиум","бездорожье_семья","универсальный"]],
+["drom.ru","Volvo","XC60",["семья","премиум","город_дача","универсальный"]],
+["drom.ru","Jeep","Wrangler",["бездорожье","молодежь","путешествия"]],
+["drom.ru","Jeep","Grand Cherokee",["бездорожье","семья","премиум","бездорожье_семья"]],
+["drom.ru","Land Rover","Discovery",["бездорожье","семья","премиум","путешествия","бездорожье_семья"]],
+["drom.ru","Porsche","Cayenne",["премиум","спорт_комфорт","семья"]],
+["drom.ru","Infiniti","QX60",["премиум","семья","семья_комфорт"]],
+["drom.ru","Cadillac","Escalade",["премиум","семья","бизнес"]],
+["drom.ru","Acura","MDX",["премиум","семья","бездорожье","бездорожье_семья"]],
+["drom.ru","Genesis","G80",["премиум","бизнес","семья_комфорт"]],
+["avito.ru","Kia","Rio",["эконом","город","такси","первый_авто","семья_эконом"]],
+["avito.ru","Kia","Ceed",["город","молодежь","первый_авто","молодежь_город"]],
+["avito.ru","Kia","Sportage",["семья","дача","путешествия","универсальный"]],
+["avito.ru","Kia","Optima",["молодежь","бизнес","семья_комфорт"]],
+["avito.ru","Kia","Sorento",["семья","бездорожье","путешествия","бездорожье_семья"]],
+["avito.ru","Hyundai","Solaris",["эконом","город","такси","первый_авто","семья_эконом"]],
+["avito.ru","Hyundai","Creta",["дача","город_дача","семья","универсальный"]],
+["avito.ru","Hyundai","Tucson",["семья","дача","путешествия","дача_бездорожье"]],
+["avito.ru","Hyundai","Santa Fe",["семья","бездорожье","семья_комфорт","бездорожье_семья"]],
+["avito.ru","Hyundai","Elantra",["город","молодежь","первый_авто","молодежь_город"]],
+["avito.ru","Volkswagen","Jetta",["город","семья","семья_комфорт"]],
+["avito.ru","Volkswagen","Passat",["семья","бизнес","путешествия","семья_комфорт"]],
+["avito.ru","Volkswagen","Touareg",["бездорожье","премиум","семья","бездорожье_семья"]],
+["avito.ru","Skoda","Octavia",["город","семья","такси","первый_авто","универсальный"]],
+["avito.ru","Skoda","Rapid",["эконом","город","такси","семья_эконом"]],
+["avito.ru","Skoda","Kodiaq",["семья","дача","путешествия","семья_комфорт","универсальный"]],
+["avito.ru","Skoda","Superb",["семья","бизнес","семья_комфорт"]],
+["avito.ru","Skoda","Karoq",["дача","семья","город_дача","дача_бездорожье"]],
+["avito.ru","Ford","Focus",["город","молодежь","первый_авто","молодежь_город"]],
+["avito.ru","Ford","Mondeo",["семья","бизнес","семья_комфорт"]],
+["avito.ru","Ford","Kuga",["дача","семья","город_дача","универсальный"]],
+["avito.ru","Ford","Explorer",["семья","бездорожье","путешествия","бездорожье_семья"]],
+["avito.ru","Ford","Fusion",["молодежь","город","молодежь_город"]],
+["avito.ru","BMW","M6",["молодежь","премиум","спорт_комфорт"]],
+["avito.ru","BMW","X5",["бездорожье","премиум","семья","бездорожье_семья"]],
+["avito.ru","Nissan","Murano",["семья","семья_комфорт","путешествия"]],
+["avito.ru","Nissan","Pathfinder",["семья","бездорожье","путешествия","бездорожье_семья"]],
+["avito.ru","Honda","Pilot",["семья","бездорожье","путешествия","бездорожье_семья"]],
+["avito.ru","Mazda","6",["молодежь","бизнес","семья_комфорт","молодежь_город"]],
+["avito.ru","Mazda","CX-9",["семья","премиум","путешествия"]],
+["avito.ru","Subaru","Legacy",["город","бездорожье","семья_комфорт","дача_бездорожье"]],
+["avito.ru","Chevrolet","Tahoe",["семья","бездорожье","путешествия","бездорожье_семья"]],
+["avito.ru","Renault","Duster",["бездорожье","эконом","дача","город_эконом","дача_бездорожье","семья_эконом"]],
+["avito.ru","Renault","Logan",["эконом","такси","первый_авто","город_эконом","семья_эконом"]],
+["avito.ru","Peugeot","3008",["семья","город_дача","семья_комфорт","универсальный"]],
+["avito.ru","Citroen","C5 Aircross",["семья","семья_комфорт","путешествия"]],
+["avito.ru","Opel","Astra",["город","молодежь","первый_авто","молодежь_город"]],
+["avito.ru","Fiat","500",["город","эконом","молодежь","город_эконом","молодежь_город"]],
+["avito.ru","Mini","Cooper",["город","молодежь","премиум","молодежь_город"]],
+["avito.ru","Alfa Romeo","Giulia",["молодежь","премиум","спорт_комфорт"]],
+["avito.ru","Jaguar","F-Pace",["премиум","семья","спорт_комфорт"]]
+];
+function buildUrl(s,b,m){
+  const q=(b+" "+m).trim().replace(/\s+/g,'+');
+  if(s==="drom.ru"){return "https://auto.drom.ru/"+b.toLowerCase().replace(/ /g,'_')+"/"+m.toLowerCase().replace(/ /g,'_')+"/";}
+  return "https://www.avito.ru/moskva/avtomobili?q="+q;
+}
+let curCat=null;
+function loadCats(){
+  const c=document.getElementById("categories");
+  Object.entries(CATEGORIES).forEach(([id,cat])=>{
+    const btn=document.createElement("button");btn.className="category-btn";
+    const icon=cat.name.split(" ")[0];const name=cat.name.split(" ").slice(1).join(" ");
+    btn.innerHTML=`<div class="icon">${icon}</div><div class="name">${name}</div><div class="desc">${cat.description}</div>`;
+    btn.onclick=()=>{curCat=id;document.querySelectorAll(".category-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");document.getElementById("currentCategory").textContent=name;render();};
+    c.appendChild(btn);
+  });
+}
+function render(){
+  const res=document.getElementById("results");res.innerHTML="";
+  const list=curCat?CARS.filter(c=>c[3].includes(curCat)):CARS;
+  document.getElementById("totalCount").textContent=list.length;
+  if(!list.length){res.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--muted)">🔍 Нет машин в этой категории</div>';return;}
+  list.forEach(([src,brand,model,cats])=>{
+    const url=buildUrl(src,brand,model);
+    const catsHtml=cats.map(cat=>`<span class="car-cat-tag">${(CATEGORIES[cat]||{name:cat}).name}</span>`).join("");
+    const card=document.createElement("a");card.className="car-card";card.href=url;card.target="_blank";card.rel="noopener";
+    card.innerHTML=`<div class="media"><div class="ph">🚘</div></div><div class="car-body"><span class="source-tag">${src}</span><div class="car-title">${brand} ${model}</div><div class="car-categories">${catsHtml}</div><div class="car-go">Открыть на ${src} →</div></div>`;
+    res.appendChild(card);
+  });
+}
+const tt=document.getElementById("themeToggle");
+const st=localStorage.getItem("theme")||"light";
+document.documentElement.setAttribute("data-theme",st);tt.textContent=st==="dark"?"☀️":"🌙";
+tt.onclick=()=>{const n=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",n);localStorage.setItem("theme",n);tt.textContent=n==="dark"?"☀️":"🌙";};
+loadCats();render();
+</script>
+</body>
+</html>
